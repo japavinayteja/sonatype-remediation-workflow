@@ -1,0 +1,33 @@
+# Secrets and sensitive files
+*.env
+.env.*
+secrets/
+
+# Maven
+target/
+effective-pom.xml
+dependency-tree.json
+pom.xml.tag
+pom.xml.releaseBackup
+
+# Java
+*.class
+hs_err_pid*
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp workspaces (generated at runtime)
+remediate-workspace-*/
+
+# Plan output (generated at runtime - do not commit)
+plan.json

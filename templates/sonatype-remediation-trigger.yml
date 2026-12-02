@@ -1,0 +1,80 @@
+# =============================================================================
+# sonatype-remediation-trigger.yml
+#
+# DROP THIS FILE into any Spring Boot repo at:
+#   .github/workflows/sonatype-remediation-trigger.yml
+#
+# It triggers the central remediation workflow whenever a push lands on main
+# (or develop), or on a weekly schedule.
+#
+# SETUP REQUIRED IN THE TARGET REPO:
+#   Add one repository secret:
+#     REMEDIATION_WORKFLOW_TOKEN — a PAT with "workflow" scope that belongs
+#     to an account that has write access to the central workflow repo.
+#
+# CUSTOMISE:
+#   REMEDIATION_REPO   — org/repo of the central remediation workflow
+#   SONATYPE_APP_ID    — the publicId of this service in IQ Server
+#   MAVEN_MODULE       — subfolder containing pom.xml (use "." for root)
+# =============================================================================
+
+name: Trigger Sonatype Remediation
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'pom.xml'
+      - '**/pom.xml'
+  schedule:
+    - cron: '0 2 * * 0'    # Sunday 02:00 UTC (offset from central to avoid collision)
+  workflow_dispatch:
+    inputs:
+      dryRun:
+        description: 'Dry run (plan only, no PRs)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  # ---- CUSTOMISE THESE THREE VALUES ----------------------------------------
+  REMEDIATION_REPO: "japavinayteja/sonatype-remediation-workflow"
+  SONATYPE_APP_ID:  "my-service"       # <-- your app's publicId in IQ Server
+  MAVEN_MODULE:     "."                # <-- "." for root, or "api-module" etc.
+  # --------------------------------------------------------------------------
+
+jobs:
+  trigger-remediation:
+    name: Trigger Central Remediation Workflow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch remediation workflow
+        uses: actions/github-script@d746ffe35508b1917358783b479e04febd2b8f71
+        # actions/github-script@v9.0.0 — pinned to full SHA
+        with:
+          github-token: ${{ secrets.REMEDIATION_WORKFLOW_TOKEN }}
+          script: |
+            const [owner, repo] = process.env.REMEDIATION_REPO.split('/');
+            const dryRun = context.payload.inputs?.dryRun ?? 'true';
+
+            await github.rest.actions.createWorkflowDispatch({
+              owner,
+              repo,
+              workflow_id: 'remediate.yml',
+              ref: 'main',
+              inputs: {
+                applicationId: process.env.SONATYPE_APP_ID,
+                repoFilter:    `${context.repo.owner}/${context.repo.repo}`,
+                dryRun:        String(dryRun),
+                severityScope: 'high',
+              }
+            });
+
+            console.log(`Dispatched remediation for ${process.env.SONATYPE_APP_ID}`);
+            console.log(`Repo filter: ${context.repo.owner}/${context.repo.repo}`);
+            console.log(`Dry run: ${dryRun}`);
+        env:
+          REMEDIATION_REPO: ${{ env.REMEDIATION_REPO }}
+          SONATYPE_APP_ID:  ${{ env.SONATYPE_APP_ID }}

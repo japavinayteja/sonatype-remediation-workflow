@@ -1,0 +1,26 @@
+# =============================================================================
+# repos.yml — Registry of Spring Boot projects to scan and remediate
+#
+# Add one entry per project. The workflow iterates over this list and runs
+# the full remediation pipeline against each enabled repo.
+#
+# Fields:
+#   name          Human-readable label (used in job logs and PR titles)
+#   repo          GitHub repo in "owner/repo" format
+#   branch        Branch to clone, patch, and open PRs against
+#   sonatypeAppId Sonatype IQ Server application publicId for this service
+#   mavenModule   Subfolder containing pom.xml (use "." for root)
+#   enabled       Set to false to skip without removing the entry
+# =============================================================================
+
+repos:
+
+  # --------------------------------------------------------------------------
+  # Vulnerable service — 3 real CVEs for end-to-end remediation testing
+  # --------------------------------------------------------------------------
+  - name: "Sample Vulnerable Service"
+    repo: "japavinayteja/sample-vulnerable-service"
+    branch: "main"
+    sonatypeAppId: "sample-vulnerable-service"
+    mavenModule: "."
+    enabled: true
