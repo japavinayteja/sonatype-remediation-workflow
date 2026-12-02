@@ -105,7 +105,7 @@ human to review and merge.
 |---|---|
 | 🔍 **Smart vulnerability scanning** | Integrates with Sonatype Lifecycle (IQ Server) for enterprise scanning, with automatic fallback to Sonatype OSS Index & OSV API |
 | 🌳 **Dependency ownership analysis** | Knows whether a vulnerable library is declared directly, via a property, managed by Spring Boot, imported via a BOM, owned by a corporate parent, or pulled in transitively |
-| 🔧 **Safe XML editing** | Edits `pom.xml` using JDOM2 — a structured XML library. Never brittle regex |
+| 🔧 **Safe XML editing** | Edits `pom.xml` through a real XML parser (JDOM2), not text find-and-replace |
 | ✅ **Full validation pipeline** | `mvn clean verify` + optional Sonatype re-scan — both must pass before a PR is opened |
 | ⏭️ **Skippable re-scan** | `--skip-rescan` CLI flag and `skipRescan` workflow input let you bypass the IQ Server step when it is unavailable, without breaking the build gate |
 | 🔁 **Self-healing repair loop** | Up to 3 automatic retry attempts with the next candidate version before giving up |
